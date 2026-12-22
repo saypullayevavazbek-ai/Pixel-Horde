@@ -1,0 +1,17 @@
+name: Inspect AdMob plugin
+on: workflow_dispatch
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Look inside the plugin files
+        run: |
+          mkdir t && cd t
+          curl -fL -o a.zip https://github.com/poingstudios/godot-admob-android/releases/download/v4.1.0/poing-godot-admob-android-v4.6.1.zip
+          echo "=== ANDROID ZIP ==="
+          unzip -l a.zip
+          git clone --depth 1 https://github.com/poingstudios/godot-admob-plugin
+          echo "=== EDITOR PLUGIN FILES ==="
+          find godot-admob-plugin -type f -not -path '*/.git/*' | head -60
+          echo "=== ANDROID CONFIG ==="
+          cat godot-admob-plugin/addons/admob/android/config.gd || true
