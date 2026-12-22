@@ -37,9 +37,19 @@ jobs:
           export_debug: true
           presets_to_export: Android
 
-      - name: Verify APK exists
+      - name: Verify and normalize APK
         shell: bash
         run: |
+          echo "Files produced by Godot export:"
+          find build -maxdepth 5 -type f -printf '%p (%s bytes)\n' || true
+          APK_PATH="$(find build -type f -iname '*.apk' -print -quit)"
+          if [ -z "$APK_PATH" ]; then
+            echo "::error::Godot export completed but no APK was found under build/"
+            exit 1
+          fi
+          if [ "$APK_PATH" != "build/pixel_horde.apk" ]; then
+            cp "$APK_PATH" build/pixel_horde.apk
+          fi
           test -s build/pixel_horde.apk
           file build/pixel_horde.apk
           ls -lh build/pixel_horde.apk
