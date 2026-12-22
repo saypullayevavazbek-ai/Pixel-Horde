@@ -27,6 +27,25 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
+      - name: Install Poing Studios AdMob plugin and Android libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch v5.1.0 https://github.com/poingstudios/godot-admob-plugin.git /tmp/godot-admob-plugin
+          mkdir -p addons
+          cp -a /tmp/godot-admob-plugin/platforms/godot_editor/addons/admob addons/admob
+          mkdir -p addons/admob/android/bin
+          curl --fail --location --retry 3 \
+            https://github.com/poingstudios/godot-admob-plugin/releases/download/v5.1.0/android-template-v4.8.0.zip \
+            --output /tmp/admob-android-template.zip
+          unzip -o /tmp/admob-android-template.zip -d addons/admob/android/bin
+          test -f addons/admob/plugin.cfg
+          if ! find addons/admob/android/bin -type f | grep -q .; then
+            echo "::error::AdMob Android libraries were not installed."
+            exit 1
+          fi
+          echo "AdMob plugin and Android libraries installed."
+
       - name: Export Pixel Horde APK
         uses: firebelley/godot-export@v8.0.0
         with:
