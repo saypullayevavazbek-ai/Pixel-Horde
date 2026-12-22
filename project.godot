@@ -31,6 +31,15 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/admob/plugin.cfg")
+
+[admob]
+
+general/android/enabled=true
+general/android/app_id="ca-app-pub-5781280233134312~3546157326"
+
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
