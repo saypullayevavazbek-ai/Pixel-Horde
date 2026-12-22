@@ -1,0 +1,56 @@
+name: Build Pixel Horde Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Export Android APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download game source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+
+      - name: Export Pixel Horde APK
+        uses: firebelley/godot-export@v8.0.0
+        with:
+          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          relative_project_path: .
+          relative_export_path: build
+          export_debug: true
+          presets_to_export: Android
+
+      - name: Verify APK exists
+        shell: bash
+        run: |
+          test -s build/pixel_horde.apk
+          file build/pixel_horde.apk
+          ls -lh build/pixel_horde.apk
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pixel-Horde-Android-APK
+          path: build/pixel_horde.apk
+          if-no-files-found: error
+          retention-days: 30
